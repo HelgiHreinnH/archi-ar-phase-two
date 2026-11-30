@@ -40,7 +40,7 @@ export function AppSidebar() {
         <Box className="h-6 w-6 shrink-0 text-sidebar-primary" />
         {!collapsed && (
           <span className="font-display text-lg font-bold text-sidebar-foreground">
-            Archi AR
+            Felles AR
           </span>
         )}
       </div>

@@ -513,7 +513,7 @@ export default function SpatialWorldViewer({ project, onStartTap, onClose }: Spa
       {!running && (
         <div className="relative z-10 flex h-full flex-col">
           <div className="flex items-center justify-between px-6 pt-[max(env(safe-area-inset-top),20px)]">
-            <p className="font-display text-xs font-medium uppercase tracking-[0.18em] text-white/45">Archi AR · Spatial</p>
+            <p className="font-display text-xs font-medium uppercase tracking-[0.18em] text-white/45">Felles AR · Spatial</p>
             <button type="button" onClick={close} aria-label="Close" className="rounded-full bg-white/10 p-2">
               <X className="h-4 w-4" />
             </button>

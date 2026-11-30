@@ -37,7 +37,7 @@ describe("spatial design", () => {
 
   it("number sits on the same centre line as the logo, the circle is centred above the cut line", () => {
     const svg = markerSheetSvg({ ...base, color: "#007AFF" }, "");
-    expect(svg).toMatch(/<rect x="155\.7\d*" y="10\.6\d*"|<rect x="155\.8\d*" y="10\.6\d*"/); // logo tile centred on y = 15
+    expect(svg).toMatch(/<rect x="154\.2\d*" y="10\.6\d*"|<rect x="154\.3\d*" y="10\.6\d*"/); // logo tile centred on y = 15
     expect(svg).toContain("translate(15 15)"); // circle Ø180 centred on (105, 105)
   });
 

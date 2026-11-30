@@ -57,8 +57,11 @@ const Auth = () => {
         <div className="max-w-md space-y-6">
           <div className="flex items-center gap-3">
             <Box className="h-10 w-10 text-primary" />
-            <h1 className="font-display text-3xl font-bold text-background">Archi AR</h1>
+            <h1 className="font-display text-3xl font-bold text-background">Felles AR</h1>
           </div>
+          <p className="font-display text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            Archi AR · for architects and interior designers
+          </p>
           <p className="text-lg text-muted-foreground">
             Visualize interior designs in real spaces. Walk your clients through their future rooms before anything is built.
           </p>
@@ -76,7 +79,7 @@ const Auth = () => {
           <div className="space-y-2">
             <div className="flex items-center gap-2 lg:hidden mb-6">
               <Box className="h-7 w-7 text-primary" />
-              <span className="font-display text-xl font-bold">Archi AR</span>
+              <span className="font-display text-xl font-bold">Felles AR</span>
             </div>
             <h2 className="font-display text-2xl font-bold">
               {isLogin ? "Welcome back" : "Create your account"}

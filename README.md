@@ -1,4 +1,4 @@
-# Archi AR
+# Felles AR (Archi AR)
 
 WebAR presentation platform for architects and interior designers. Upload a 3D
 model from Rhino, print a marker, share an AR experience with a client over a QR
@@ -48,4 +48,4 @@ migration runbook.
 
 ## Documentation
 Project documentation (specs, decisions, audits, session notes) lives in Notion:
-[Archi AR - Project](https://app.notion.com/p/2c03395b0b4981c1ae68c6753ec21aae).
+[Felles AR (Archi AR) - Project](https://app.notion.com/p/2c03395b0b4981c1ae68c6753ec21aae).

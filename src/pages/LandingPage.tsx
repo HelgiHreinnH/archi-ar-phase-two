@@ -80,7 +80,7 @@ const LandingPage = () => {
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
               <Box className="h-5 w-5 text-primary-foreground" />
             </div>
-            <span className="font-display text-xl font-bold">Archi AR</span>
+            <span className="font-display text-xl font-bold">Felles AR</span>
           </Link>
           <div className="flex items-center gap-3">
             <Link to="/auth">
@@ -113,7 +113,7 @@ const LandingPage = () => {
                   <span className="text-gradient">in your client's space</span>
                 </h1>
                 <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
-                  Archi AR lets interior designers overlay 3D models in real rooms using a phone camera. No app install, no VR headset — just share a link.
+                  Felles AR lets interior designers overlay 3D models in real rooms using a phone camera. No app install, no VR headset — just share a link.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
@@ -140,7 +140,7 @@ const LandingPage = () => {
             <div className="relative flex items-center justify-center">
               <img
                 src={heroImg}
-                alt="Interior designer using Archi AR to present 3D model in augmented reality"
+                alt="Interior designer using Felles AR to present 3D model in augmented reality"
                 width={640}
                 height={640}
                 className="w-full max-w-md"
@@ -307,7 +307,7 @@ const LandingPage = () => {
             <div className="overflow-hidden rounded-2xl border shadow-xl">
               <img
                 src={dashboardImg}
-                alt="Archi AR dashboard showing experience management interface"
+                alt="Felles AR dashboard showing experience management interface"
                 loading="lazy"
                 className="w-full"
               />
@@ -343,10 +343,10 @@ const LandingPage = () => {
         <div className="container mx-auto flex flex-col items-center gap-4 px-4 sm:flex-row sm:justify-between">
           <div className="flex items-center gap-2">
             <Box className="h-4 w-4 text-primary" />
-            <span className="font-display text-sm font-semibold">Archi AR</span>
+            <span className="font-display text-sm font-semibold">Felles AR</span>
           </div>
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Archi AR. Built for interior designers.
+            © {new Date().getFullYear()} Felles AR · Archi AR, for architects and interior designers.
           </p>
         </div>
       </footer>

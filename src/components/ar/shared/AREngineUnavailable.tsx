@@ -25,7 +25,7 @@ interface AREngineUnavailableProps {
 const AREngineUnavailable = ({ projectName, errorDetail, onRetry, onPreview, onBack }: AREngineUnavailableProps) => (
   <div className="fixed inset-0 flex flex-col bg-[#0a0d12] text-white">
     <div className="px-6 pt-[max(env(safe-area-inset-top),20px)]">
-      <p className="font-display text-xs font-medium uppercase tracking-[0.18em] text-white/45">Archi AR</p>
+      <p className="font-display text-xs font-medium uppercase tracking-[0.18em] text-white/45">Felles AR</p>
     </div>
 
     <main className="flex flex-1 flex-col items-center justify-center px-6 text-center">

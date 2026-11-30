@@ -173,7 +173,7 @@ const ARLanding = ({ project, onLaunchAR }: ARLandingProps) => {
         </div>
 
         {/* Footer */}
-        <p className="text-center text-[10px] text-muted-foreground pt-2">Powered by Archi AR</p>
+        <p className="text-center text-[10px] text-muted-foreground pt-2">Powered by Felles AR</p>
       </main>
     </div>
   );

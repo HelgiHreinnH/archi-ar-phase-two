@@ -227,7 +227,7 @@ const SettingsPage = () => {
                       <AlertDialogTitle>Keep your models?</AlertDialogTitle>
                       <AlertDialogDescription>
                         Download your 3D models as one .zip file before they are deleted. You get each
-                        experience's GLB as stored on Archi AR (optimised for phones when "Optimize for
+                        experience's GLB as stored on Felles AR (optimised for phones when "Optimize for
                         AR" was on). QR codes and marker sheets are not included.
                       </AlertDialogDescription>
                     </AlertDialogHeader>

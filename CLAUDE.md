@@ -1,4 +1,6 @@
-# CLAUDE.md — Archi AR
+# CLAUDE.md — Felles AR (Archi AR)
+
+> Name (30 Nov 2026): the product is **Felles AR**; **Archi AR** is the sub-name that says who the users are. Interface copy says Felles AR. The Rhino plugin is still called the Archi AR plugin until it is renamed. Identifiers, DB values, file names and the repo keep their names.
 
 Working guide for AI sessions in this repo. Written 21 Sep 2026.
 
@@ -91,7 +93,7 @@ Code-adjacent `.md` stays in the repo (this file, `MIGRATION.md`, READMEs).
 Reading material — audits, decision docs, session notes — goes to Notion, which is
 the source of truth for documentation.
 
-Project hub: [Archi AR - Project (Notion)](https://app.notion.com/p/2c03395b0b4981c1ae68c6753ec21aae). Update its top block (status,
+Project hub: [Felles AR (Archi AR) - Project (Notion)](https://app.notion.com/p/2c03395b0b4981c1ae68c6753ec21aae). Update its top block (status,
 links, latest session) at the end of a working session.
 
 ## Database migrations

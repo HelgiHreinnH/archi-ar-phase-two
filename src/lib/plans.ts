@@ -45,10 +45,10 @@ export function canCreate(mode: ExperienceModeValue, plan: Plan, usedFreeModels:
 }
 
 export const PLAN_COPY = {
-  capReached: `You've used all ${FREE_MODEL_CAP} free Tabletop/Wall models. Delete one you no longer need, or contact Archi AR to upgrade.`,
+  capReached: `You've used all ${FREE_MODEL_CAP} free Tabletop/Wall models. Delete one you no longer need, or contact Felles AR to upgrade.`,
   spatialLocked:
-    "Spatial places the model at full scale in the real room using three or more printed markers. It's part of the paid plan. Payments aren't live yet — contact Archi AR and we'll unlock it for your account.",
-  entitlementReadOnly: "Your plan can only be changed by Archi AR. Contact us if something looks wrong.",
+    "Spatial places the model at full scale in the real room using three or more printed markers. It's part of the paid plan. Payments aren't live yet — contact Felles AR and we'll unlock it for your account.",
+  entitlementReadOnly: "Your plan can only be changed by Felles AR. Contact us if something looks wrong.",
 } as const;
 
 /**

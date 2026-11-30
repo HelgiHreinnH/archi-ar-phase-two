@@ -44,7 +44,7 @@ const ARSessionEnd = ({ project, onViewAgain, feedbackSlot }: ARSessionEndProps)
         View in AR again
       </Button>
 
-      <p className="text-xs text-muted-foreground/70">Powered by Archi AR</p>
+      <p className="text-xs text-muted-foreground/70">Powered by Felles AR</p>
     </div>
   </div>
 );
