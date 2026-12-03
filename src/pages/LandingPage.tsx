@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
+import { Mail } from "lucide-react";
 import LogoTile from "@/components/LogoTile";
 import Shape from "@/components/Shape";
 import { spatialQrSvg } from "@/lib/spatial/qr";
@@ -38,6 +39,10 @@ import imgHome from "@/assets/landing/julia-K-ndOjMfxKs.jpg";
  */
 
 const SUB_NAME = "Archi AR · til arkitekter og indretningsarkitekter";
+/** Shown in the contact section. One place to change it. */
+const CONTACT_MAIL = "hi@helgi.dk";
+/** Opens the visitor's mail program with the subject "Felles AR" (Helgi, 3 Dec 2026). */
+const CONTACT_HREF = `mailto:${CONTACT_MAIL}?subject=${encodeURIComponent("Felles AR")}`;
 const CREDITS =
   "Jakub Żerdzicki, Markus Spiske, Howard Bouchevereau, Kelly Sikkema, Rawkkim, Pixelcraft Pro, Prydumano Design, Jonathan Borba, Caroline Badran og Julia";
 
@@ -213,6 +218,7 @@ const LandingPage = () => {
             <a href="#virker" className="hidden hover:underline md:inline">Sådan virker det</a>
             <a href="#pris" className="hidden hover:underline md:inline">Pris</a>
             <a href="#svar" className="hidden hover:underline md:inline">Spørgsmål</a>
+            <a href="#kontakt" className="hidden hover:underline md:inline">Kontakt</a>
             <Link to="/auth" className="whitespace-nowrap hover:underline">Log ind</Link>
             <Button asChild className="h-11 whitespace-nowrap rounded-full px-5">
               <Link to="/auth">Prøv gratis</Link>
@@ -361,18 +367,34 @@ const LandingPage = () => {
           </div>
         </Screen>
 
-        {/* 6 · Who is behind it */}
-        <Screen>
+        {/* 6 · Contact */}
+        <Screen id="kontakt">
           <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
             <div className="space-y-6 lg:col-span-7">
-              <SheetLabel number="05">Hvem står bag</SheetLabel>
-              <H2>Bygget af en indretningsarkitekt</H2>
-              <p className="reveal text-lg sm:text-xl" style={delay(160)}>
-                <Placeholder>[DIN EGEN HISTORIE I TRE LINJER]</Placeholder>
+              <SheetLabel number="05">Kontakt</SheetLabel>
+              <H2>Skriv direkte til mig</H2>
+              <p className="reveal max-w-xl text-lg leading-relaxed text-foreground/80 sm:text-xl" style={delay(160)}>
+                Felles AR er bygget af en indretningsarkitekt. Har du spørgsmål, eller vil du se det på dit eget
+                projekt, så skriv.
               </p>
-              <p className="reveal" style={delay(220)}>
-                Skriv direkte til mig: <Placeholder>[KONTAKTMAIL]</Placeholder>
-              </p>
+              <div className="reveal" style={delay(240)}>
+                <div className={`flex max-w-xl flex-wrap items-center justify-between gap-4 p-5 lg:p-6 ${glass}`}>
+                  <div className="flex min-w-0 items-center gap-4">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                      <Mail className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="label-narrow text-xs text-foreground/70">Mail</p>
+                      <a href={CONTACT_HREF} className="block truncate text-lg font-semibold underline-offset-4 hover:underline">
+                        {CONTACT_MAIL}
+                      </a>
+                    </div>
+                  </div>
+                  <Button asChild className={cta}>
+                    <a href={CONTACT_HREF}>Skriv en mail</a>
+                  </Button>
+                </div>
+              </div>
             </div>
             <div className="lg:col-span-5">
               <div className="relative mx-auto w-fit">
@@ -531,7 +553,7 @@ const LandingPage = () => {
             <span className="text-foreground/55">Kom i gang</span>
             <span className="text-foreground/55">Eksport fra dit 3D-program</span>
             <span className="text-foreground/55">På mødet</span>
-            <span className="text-foreground/55">Kontakt</span>
+            <a href="#kontakt" className="hover:underline">Kontakt</a>
             <span className="text-foreground/55">Vilkår</span>
             <Link to="/privacy" className="underline underline-offset-4">Privatliv</Link>
           </div>
