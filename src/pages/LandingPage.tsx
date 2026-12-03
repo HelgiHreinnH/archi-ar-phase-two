@@ -184,10 +184,17 @@ const LandingPage = () => {
     [],
   );
 
-  // Screen-by-screen snapping belongs to this page only.
+  // Screen-by-screen snapping belongs to this page only. The page is Danish, while
+  // index.html says lang="en" (the client-facing AR viewer is still English).
   useEffect(() => {
-    document.documentElement.classList.add("landing-snap");
-    return () => document.documentElement.classList.remove("landing-snap");
+    const root = document.documentElement;
+    const lang = root.lang;
+    root.classList.add("landing-snap");
+    root.lang = "da";
+    return () => {
+      root.classList.remove("landing-snap");
+      root.lang = lang;
+    };
   }, []);
 
   return (
