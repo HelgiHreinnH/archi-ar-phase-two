@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Download, Trash2, Shield, Package, Loader2 } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
+import Shape from "@/components/Shape";
 import { accountSummary, confirmPhrase, downloadModelsZip, phraseMatches } from "@/lib/accountDeletion";
 
 const SettingsPage = () => {
@@ -53,16 +55,16 @@ const SettingsPage = () => {
   const handleDownloadModels = async (projects = summary?.projects) => {
     try {
       const list = projects ?? (await accountSummary()).projects;
-      setZipping("Preparing…");
+      setZipping("Forbereder…");
       const n = await downloadModelsZip(list, (done, total) =>
-        setZipping(done < total ? `Packing ${done + 1} of ${total}…` : "Saving…"),
+        setZipping(done < total ? `Pakker ${done + 1} af ${total}…` : "Gemmer…"),
       );
       setDownloaded(n > 0);
       toast(n
-        ? { title: "Models downloaded", description: `${n} model${n === 1 ? "" : "s"} saved as a .zip file.` }
-        : { title: "No models to download", description: "None of your experiences has a model yet." });
+        ? { title: "Modellerne er hentet", description: `${n} ${n === 1 ? "model" : "modeller"} gemt som .zip-fil.` }
+        : { title: "Ingen modeller at hente", description: "Ingen af dine præsentationer har en model endnu." });
     } catch {
-      toast({ title: "Download failed", description: "Could not pack your models. Please try again.", variant: "destructive" });
+      toast({ title: "Modellerne kunne ikke hentes", description: "De kunne ikke pakkes. Prøv igen.", variant: "destructive" });
     } finally {
       setZipping(null);
     }
@@ -88,9 +90,9 @@ const SettingsPage = () => {
       a.click();
       URL.revokeObjectURL(url);
 
-      toast({ title: "Data exported", description: "Your data has been downloaded." });
+      toast({ title: "Dine data er hentet" });
     } catch {
-      toast({ title: "Export failed", description: "Could not export your data. Please try again.", variant: "destructive" });
+      toast({ title: "Dine data kunne ikke hentes", description: "Prøv igen.", variant: "destructive" });
     } finally {
       setExporting(false);
     }
@@ -111,9 +113,9 @@ const SettingsPage = () => {
 
       await signOut();
       navigate("/");
-      toast({ title: "Account deleted", description: "Your account and all data have been permanently removed." });
+      toast({ title: "Kontoen er slettet", description: "Din konto og alle data er fjernet for altid." });
     } catch {
-      toast({ title: "Deletion failed", description: "Could not delete your account. Please try again.", variant: "destructive" });
+      toast({ title: "Kontoen kunne ikke slettes", description: "Prøv igen.", variant: "destructive" });
     } finally {
       setDeleting(false);
       setTyped("");
@@ -121,102 +123,102 @@ const SettingsPage = () => {
   };
 
   return (
-    <div className="max-w-2xl space-y-6 animate-fade-in">
-      <div>
-        <h1 className="font-display text-3xl font-bold">Settings</h1>
-        <p className="text-muted-foreground mt-1">Manage your account and preferences.</p>
+    <div className="mx-auto max-w-3xl space-y-7 animate-fade-in">
+      <PageHeader label="Indstillinger" title="Din konto og dine data." />
+
+      <div className="relative">
+      <Shape animate="mount" className="-right-6 -top-8 h-56 w-2/5 bg-felles-yellow lg:-right-10" from="-40px, 40px" />
+      <Card className="relative">
+        <CardHeader>
+          <CardTitle>Profil</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>E-mail</Label>
+            <Input value={user?.email || ""} disabled />
+          </div>
+          <div className="space-y-2">
+            <Label>Fulde navn</Label>
+            <Input value={user?.user_metadata?.full_name || ""} placeholder="Dit navn" disabled />
+          </div>
+          <div className="space-y-2">
+            <Label>Tegnestue</Label>
+            <Input placeholder="Din tegnestue eller dit firma" disabled />
+          </div>
+          <Button disabled>Gem ændringer</Button>
+        </CardContent>
+      </Card>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-display">Profile</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label>Email</Label>
-            <Input value={user?.email || ""} disabled />
-          </div>
-          <div className="space-y-2">
-            <Label>Full Name</Label>
-            <Input value={user?.user_metadata?.full_name || ""} placeholder="Your name" disabled />
-          </div>
-          <div className="space-y-2">
-            <Label>Company</Label>
-            <Input placeholder="Your studio or company" disabled />
-          </div>
-          <Button disabled>Save Changes</Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-display flex items-center gap-2">
-            <Shield className="h-5 w-5" /> Data &amp; Privacy
+          <CardTitle className="flex items-center gap-2">
+            <Shield className="h-5 w-5" /> Data og privatliv
           </CardTitle>
           <CardDescription>
-            Manage your personal data in compliance with GDPR.{" "}
-            <a href="/privacy" className="text-primary underline">Read our Privacy Policy</a>.
+            Du kan hente eller slette dine personlige data, som GDPR giver dig ret til.{" "}
+            <a href="/privacy" className="text-primary underline">Læs privatlivspolitikken</a>.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between rounded-lg border p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white/70 p-4">
             <div>
-              <p className="font-medium">Export Your Data</p>
-              <p className="text-sm text-muted-foreground">Download all your personal data as a JSON file.</p>
+              <p className="font-medium">Hent dine data</p>
+              <p className="text-sm text-muted-foreground">Alle dine personlige data som én JSON-fil.</p>
             </div>
             <Button variant="outline" onClick={handleExportData} disabled={exporting}>
               <Download className="mr-2 h-4 w-4" />
-              {exporting ? "Exporting…" : "Download"}
+              {exporting ? "Henter…" : "Hent"}
             </Button>
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white/70 p-4">
             <div>
-              <p className="font-medium">Download Your Models</p>
-              <p className="text-sm text-muted-foreground">Every experience's 3D model (GLB) in one .zip file.</p>
+              <p className="font-medium">Hent dine modeller</p>
+              <p className="text-sm text-muted-foreground">3D-modellen (GLB) fra hver præsentation i én .zip-fil.</p>
             </div>
             <Button variant="outline" onClick={() => handleDownloadModels()} disabled={!!zipping}>
               {zipping ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Package className="mr-2 h-4 w-4" />}
-              {zipping ?? "Download .zip"}
+              {zipping ?? "Hent .zip"}
             </Button>
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-destructive/30 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-white/70 p-4">
             <div>
-              <p className="font-medium text-destructive">Delete Account</p>
-              <p className="text-sm text-muted-foreground">Permanently delete your account, projects, and all uploaded files.</p>
+              <p className="font-medium text-destructive">Slet konto</p>
+              <p className="text-sm text-muted-foreground">Sletter din konto, dine præsentationer og alle uploadede filer for altid.</p>
             </div>
             <AlertDialog open={deleteOpen} onOpenChange={(o) => { if (!deleting) void openDelete(o); }}>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive">
-                  <Trash2 className="mr-2 h-4 w-4" /> Delete
+                  <Trash2 className="mr-2 h-4 w-4" /> Slet
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
-                <p className="text-xs font-medium text-muted-foreground">Step {step} of 3</p>
+                <p className="text-xs font-medium text-muted-foreground">Trin {step} af 3</p>
 
                 {step === 1 && (
                   <>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+                      <AlertDialogTitle>Vil du slette din konto?</AlertDialogTitle>
                       <AlertDialogDescription asChild>
                         <div className="space-y-2">
-                          <p>Everything below is deleted permanently. It cannot be undone.</p>
+                          <p>Alt herunder slettes for altid. Det kan ikke fortrydes.</p>
                           <ul className="list-disc pl-5">
                             <li>
                               {summary
-                                ? `${summary.projects.length} experience${summary.projects.length === 1 ? "" : "s"} and ${summary.models} 3D model${summary.models === 1 ? "" : "s"}`
-                                : "Your experiences and 3D models"}
+                                ? `${summary.projects.length} ${summary.projects.length === 1 ? "præsentation" : "præsentationer"} og ${summary.models} ${summary.models === 1 ? "3D-model" : "3D-modeller"}`
+                                : "Dine præsentationer og 3D-modeller"}
                             </li>
-                            <li>QR codes, marker sheets and client links (they stop working)</li>
-                            <li>Your profile and login</li>
+                            <li>QR-koder, markørark og kundernes links (de holder op med at virke)</li>
+                            <li>Din profil og dit login</li>
                           </ul>
                         </div>
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <Button variant="destructive" onClick={() => setStep(2)}>Continue</Button>
+                      <AlertDialogCancel>Annuller</AlertDialogCancel>
+                      <Button variant="destructive" onClick={() => setStep(2)}>Fortsæt</Button>
                     </AlertDialogFooter>
                   </>
                 )}
@@ -224,11 +226,11 @@ const SettingsPage = () => {
                 {step === 2 && (
                   <>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Keep your models?</AlertDialogTitle>
+                      <AlertDialogTitle>Vil du gemme dine modeller?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Download your 3D models as one .zip file before they are deleted. You get each
-                        experience's GLB as stored on Felles AR (optimised for phones when "Optimize for
-                        AR" was on). QR codes and marker sheets are not included.
+                        Hent dine 3D-modeller som én .zip-fil, før de slettes. Du får hver præsentations
+                        GLB, som den ligger hos Felles AR (gjort let til telefonen, hvis du valgte det).
+                        QR-koder og markørark er ikke med.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <Button
@@ -237,13 +239,13 @@ const SettingsPage = () => {
                       disabled={!!zipping || !summary?.models}
                     >
                       {zipping ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Package className="mr-2 h-4 w-4" />}
-                      {zipping ?? (summary?.models ? `Download ${summary.models} model${summary.models === 1 ? "" : "s"} (.zip)` : "No models to download")}
+                      {zipping ?? (summary?.models ? `Hent ${summary.models} ${summary.models === 1 ? "model" : "modeller"} (.zip)` : "Ingen modeller at hente")}
                     </Button>
-                    {downloaded && <p className="text-sm text-muted-foreground">Downloaded. Check your downloads folder before you go on.</p>}
+                    {downloaded && <p className="text-sm text-muted-foreground">Hentet. Tjek din mappe med overførsler, før du går videre.</p>}
                     <AlertDialogFooter>
-                      <Button variant="ghost" onClick={() => setStep(1)} disabled={!!zipping}>Back</Button>
+                      <Button variant="ghost" onClick={() => setStep(1)} disabled={!!zipping}>Tilbage</Button>
                       <Button variant="destructive" onClick={() => setStep(3)} disabled={!!zipping}>
-                        {downloaded ? "Continue to delete" : "Skip and delete"}
+                        {downloaded ? "Fortsæt til sletning" : "Spring over og slet"}
                       </Button>
                     </AlertDialogFooter>
                   </>
@@ -252,13 +254,13 @@ const SettingsPage = () => {
                 {step === 3 && (
                   <>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Confirm deletion</AlertDialogTitle>
+                      <AlertDialogTitle>Bekræft sletning</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Type <span className="font-mono font-semibold text-foreground">{phrase}</span> to delete your account.
+                        Skriv <span className="font-mono font-semibold text-foreground">{phrase}</span> for at slette din konto.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <div className="space-y-2 py-2">
-                      <Label htmlFor="delete-phrase">Confirmation</Label>
+                      <Label htmlFor="delete-phrase">Bekræftelse</Label>
                       <Input
                         id="delete-phrase"
                         autoComplete="off"
@@ -271,13 +273,13 @@ const SettingsPage = () => {
                       />
                     </div>
                     <AlertDialogFooter>
-                      <Button variant="ghost" onClick={() => setStep(2)} disabled={deleting}>Back</Button>
+                      <Button variant="ghost" onClick={() => setStep(2)} disabled={deleting}>Tilbage</Button>
                       <Button
                         variant="destructive"
                         onClick={handleDeleteAccount}
                         disabled={!phraseMatches(typed, user?.email) || deleting}
                       >
-                        {deleting ? "Deleting…" : "Delete my account"}
+                        {deleting ? "Sletter…" : "Slet min konto"}
                       </Button>
                     </AlertDialogFooter>
                   </>

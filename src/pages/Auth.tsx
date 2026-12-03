@@ -1,12 +1,19 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
-import { Box, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import LogoTile from "@/components/LogoTile";
+import Shape from "@/components/Shape";
+import imgRoom from "@/assets/landing/jakub-zerdzicki-Sj2Z2WVhhfc.jpg";
 
+/**
+ * Login and sign-up. Same pattern as the front page (3 Dec 2026): white ground,
+ * text and form on one side, a photo with one soft colour shape on the other.
+ */
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
@@ -35,14 +42,14 @@ const Auth = () => {
         });
         if (error) throw error;
         toast({
-          title: "Check your email",
-          description: "We sent you a confirmation link to verify your account.",
+          title: "Tjek din e-mail",
+          description: "Vi har sendt dig et link, så du kan bekræfte din konto.",
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
-        title: "Error",
-        description: error.message,
+        title: "Det gik ikke",
+        description: error instanceof Error ? error.message : String(error),
         variant: "destructive",
       });
     } finally {
@@ -51,98 +58,104 @@ const Auth = () => {
   };
 
   return (
-    <div className="flex min-h-screen">
-      {/* Left panel - branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-foreground items-center justify-center p-12">
-        <div className="max-w-md space-y-6">
-          <div className="flex items-center gap-3">
-            <Box className="h-10 w-10 text-primary" />
-            <h1 className="font-display text-3xl font-bold text-background">Felles AR</h1>
-          </div>
-          <p className="font-display text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            Archi AR · for architects and interior designers
+    <div className="min-h-screen overflow-hidden bg-card text-foreground">
+      <div className="mx-auto grid min-h-screen w-full max-w-[1320px] items-center gap-12 px-5 py-10 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12">
+        {/* Brand side */}
+        <div className="hidden space-y-8 lg:col-span-7 lg:block">
+          <Link to="/" className="inline-flex items-center gap-3">
+            <LogoTile size={44} />
+            <span className="leading-tight">
+              <span className="block text-2xl font-semibold">Felles AR</span>
+              <span className="label-narrow block text-xs text-foreground/70">
+                Archi AR · til arkitekter og indretningsarkitekter
+              </span>
+            </span>
+          </Link>
+          <p className="max-w-xl text-[clamp(2rem,3.1vw,3.2rem)] font-semibold leading-[1.06] tracking-tight">
+            Du ser rummet i tegningen. Nu kan din kunde også.
           </p>
-          <p className="text-lg text-muted-foreground">
-            Visualize interior designs in real spaces. Walk your clients through their future rooms before anything is built.
-          </p>
-          <div className="flex gap-3 pt-4">
-            <div className="h-3 w-3 rounded-full bg-marker-red" />
-            <div className="h-3 w-3 rounded-full bg-marker-green" />
-            <div className="h-3 w-3 rounded-full bg-marker-blue" />
+          <div className="relative max-w-2xl animate-fade-in">
+            <Shape animate="mount" className="-bottom-8 -right-8 h-3/4 w-3/4 bg-primary" from="-40px, -40px" />
+            <img
+              src={imgRoom}
+              alt="En hånd holder en telefon op foran et rum, og skærmen viser rummet"
+              className="relative h-[min(42svh,400px)] w-full rounded-3xl object-cover shadow-soft"
+            />
           </div>
         </div>
-      </div>
 
-      {/* Right panel - form */}
-      <div className="flex flex-1 items-center justify-center p-8">
-        <div className="w-full max-w-sm space-y-8">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 lg:hidden mb-6">
-              <Box className="h-7 w-7 text-primary" />
-              <span className="font-display text-xl font-bold">Felles AR</span>
+        {/* Form side */}
+        <div className="lg:col-span-5">
+          <div className="mx-auto w-full max-w-md space-y-7 rounded-3xl border border-foreground/[0.07] bg-card/85 p-7 shadow-soft backdrop-blur-xl sm:p-9">
+            <div className="space-y-2">
+              <Link to="/" className="mb-6 flex items-center gap-2 lg:hidden">
+                <LogoTile size={28} />
+                <span className="text-xl font-semibold">Felles AR</span>
+              </Link>
+              <p className="label-narrow text-sm text-foreground/70">{isLogin ? "Log ind" : "Ny konto"}</p>
+              <h1 className="text-3xl font-semibold tracking-tight">
+                {isLogin ? "Velkommen tilbage" : "Opret din konto"}
+              </h1>
+              <p className="text-foreground/75">
+                {isLogin
+                  ? "Log ind for at se dine præsentationer."
+                  : "Tre modeller i målestok er gratis. Intet betalingskort."}
+              </p>
             </div>
-            <h2 className="font-display text-2xl font-bold">
-              {isLogin ? "Welcome back" : "Create your account"}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-            {isLogin
-              ? "Sign in to manage your AR experiences"
-              : "Start presenting interior designs in AR to your clients"}
-            </p>
-          </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {!isLogin && (
+                <div className="space-y-2">
+                  <Label htmlFor="fullName">Fulde navn</Label>
+                  <Input
+                    id="fullName"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Dit navn"
+                    required
+                  />
+                </div>
+              )}
               <div className="space-y-2">
-                <Label htmlFor="fullName">Full name</Label>
+                <Label htmlFor="email">E-mail</Label>
                 <Input
-                  id="fullName"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Jane Architect"
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="dig@tegnestue.dk"
                   required
                 />
               </div>
-            )}
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@studio.com"
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                minLength={6}
-              />
-            </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">Adgangskode</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  minLength={6}
+                />
+              </div>
 
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Loading..." : isLogin ? "Sign in" : "Create account"}
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </form>
+              <Button type="submit" className="h-12 w-full text-base" disabled={loading}>
+                {loading ? "Indlæser…" : isLogin ? "Log ind" : "Opret konto"}
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </form>
 
-          <div className="text-center text-sm text-muted-foreground">
-            {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
-            <button
-              type="button"
-              onClick={() => setIsLogin(!isLogin)}
-              className="font-medium text-primary hover:underline"
-            >
-              {isLogin ? "Sign up" : "Sign in"}
-            </button>
+            <div className="text-center text-sm text-muted-foreground">
+              {isLogin ? "Har du ikke en konto?" : "Har du allerede en konto?"}{" "}
+              <button
+                type="button"
+                onClick={() => setIsLogin(!isLogin)}
+                className="font-semibold text-primary hover:underline"
+              >
+                {isLogin ? "Opret konto" : "Log ind"}
+              </button>
+            </div>
           </div>
         </div>
       </div>

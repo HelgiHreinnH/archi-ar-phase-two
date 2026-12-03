@@ -16,8 +16,8 @@ interface ModeCopy {
 }
 
 export const MODE_COPY: Record<ExperienceMode, ModeCopy> = {
-  tabletop: { label: "Tabletop", icon: Grid3X3, surface: "table" },
-  wall: { label: "Wall", icon: LayoutPanelTop, surface: "wall" },
+  tabletop: { label: "Bord", icon: Grid3X3, surface: "table" },
+  wall: { label: "Væg", icon: LayoutPanelTop, surface: "wall" },
   multipoint: { label: "Spatial", icon: MapPin, surface: "space" },
 };
 

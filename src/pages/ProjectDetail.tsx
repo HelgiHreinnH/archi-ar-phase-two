@@ -11,6 +11,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import ExperienceWizard from "@/components/ExperienceWizard";
 import ProjectOverview from "@/components/ProjectOverview";
 import { MODE_COPY, toExperienceMode } from "@/lib/modeCopy";
+import { statusLabel } from "@/lib/statusCopy";
 
 type Project = Tables<"projects">;
 
@@ -38,8 +39,8 @@ const ProjectDetail = () => {
   if (isLoading) {
     return (
       <div className="space-y-6 animate-fade-in">
-        <div className="h-8 w-48 bg-muted rounded animate-pulse" />
-        <div className="h-64 bg-muted rounded animate-pulse" />
+        <div className="h-8 w-48 animate-pulse rounded-full bg-muted" />
+        <div className="h-64 animate-pulse rounded-3xl bg-muted" />
       </div>
     );
   }
@@ -47,9 +48,9 @@ const ProjectDetail = () => {
   if (!project) {
     return (
       <div className="text-center py-16">
-        <p className="text-muted-foreground">Experience not found.</p>
+        <p className="text-muted-foreground">Præsentationen blev ikke fundet.</p>
         <Button variant="outline" className="mt-4" onClick={() => navigate("/dashboard/experiences")}>
-          Back to experiences
+          Tilbage til præsentationer
         </Button>
       </div>
     );
@@ -66,41 +67,34 @@ const ProjectDetail = () => {
   };
 
   const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this experience? This cannot be undone.")) return;
+    if (!confirm("Vil du slette denne præsentation? Det kan ikke fortrydes.")) return;
     try {
       await deleteProject(id!);
-      toast({ title: "Experience deleted" });
+      toast({ title: "Præsentationen er slettet" });
       navigate("/dashboard/experiences");
     } catch {
-      toast({ title: "Failed to delete experience", variant: "destructive" });
+      toast({ title: "Præsentationen kunne ikke slettes", variant: "destructive" });
     }
   };
 
   return (
-    <div className={`${showOverview ? "max-w-5xl" : "max-w-6xl"} mx-auto space-y-3 animate-fade-in`}>
-      {/* Header */}
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard/experiences")}>
+    <div className={`${showOverview ? "max-w-5xl" : "max-w-6xl"} mx-auto space-y-4 animate-fade-in`}>
+      {/* Header: on the overview the sheet carries the name, so only the way back is shown. */}
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="sm" className="gap-2 px-2" onClick={() => navigate("/dashboard/experiences")}>
           <ArrowLeft className="h-4 w-4" />
+          <span className="label-narrow text-xs">Præsentationer</span>
         </Button>
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h1 className="font-display text-2xl font-bold">{project.name}</h1>
-            <Badge className="text-xs gap-1 bg-primary/10 text-primary border-0 hover:bg-primary/10">
+        {!showOverview && (
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="truncate text-2xl font-semibold tracking-tight">{project.name}</h1>
+            <Badge variant="secondary" className="gap-1 text-xs">
               <ModeIcon className="h-3 w-3" />
               {config.label}
             </Badge>
+            <Badge variant="outline" className="text-xs">{statusLabel(project.status)}</Badge>
           </div>
-          <span
-            className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-              isActive
-                ? "bg-primary/10 text-primary"
-                : "bg-muted text-muted-foreground"
-            }`}
-          >
-            {project.status}
-          </span>
-        </div>
+        )}
       </div>
 
       {/* Content: Overview or Wizard */}

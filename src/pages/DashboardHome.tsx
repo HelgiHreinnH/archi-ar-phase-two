@@ -1,7 +1,7 @@
 import { useProjects } from "@/hooks/useProjects";
 import { useAuth } from "@/hooks/useAuth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FolderOpen, Plus, Clock, Eye, Grid3X3, MapPin } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { FolderOpen, Plus, Clock, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -9,27 +9,10 @@ import { usePlan } from "@/hooks/usePlan";
 import { PLAN_COPY } from "@/lib/plans";
 import ProjectCardMenu from "@/components/ProjectCardMenu";
 import { isArchived } from "@/lib/projectActions";
-
-const modeConfig = {
-  tabletop: {
-    icon: Grid3X3,
-    label: "Tabletop",
-    borderColor: "border-l-blue-500",
-    badgeBg: "bg-blue-100 text-blue-700",
-  },
-  wall: {
-    icon: Grid3X3,
-    label: "Wall",
-    borderColor: "border-l-sky-500",
-    badgeBg: "bg-sky-100 text-sky-700",
-  },
-  multipoint: {
-    icon: MapPin,
-    label: "Spatial",
-    borderColor: "border-l-orange-500",
-    badgeBg: "bg-orange-100 text-orange-700",
-  },
-} as const;
+import { MODE_COPY, toExperienceMode } from "@/lib/modeCopy";
+import { formatDate, statusLabel } from "@/lib/statusCopy";
+import PageHeader from "@/components/PageHeader";
+import Shape from "@/components/Shape";
 
 const DashboardHome = () => {
   const { user } = useAuth();
@@ -40,89 +23,70 @@ const DashboardHome = () => {
   const navigate = useNavigate();
   const { plan, quota, isLoading: planLoading } = usePlan();
 
-  const displayName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "there";
+  const displayName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "";
 
   const stats = [
-    {
-      label: "Total Experiences",
-      value: projects.length,
-      icon: FolderOpen,
-      color: "text-primary",
-    },
-    {
-      label: "Active",
-      value: projects.filter((p) => p.status === "active").length,
-      icon: Eye,
-      color: "text-marker-green",
-    },
-    {
-      label: "Drafts",
-      value: projects.filter((p) => p.status === "draft").length,
-      icon: Clock,
-      color: "text-marker-yellow",
-    },
+    { label: "Præsentationer", value: projects.length, icon: FolderOpen, tile: "bg-primary text-primary-foreground" },
+    { label: "Live", value: projects.filter((p) => p.status === "active").length, icon: Eye, tile: "bg-felles-yellow text-foreground" },
+    { label: "Kladder", value: projects.filter((p) => p.status === "draft").length, icon: Clock, tile: "bg-felles-red text-white" },
   ];
 
-  return (
-    <div className="space-y-8 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-bold">
-            Hey, {displayName} 👋
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Here's an overview of your AR experiences.
-          </p>
-        </div>
-        <Button onClick={() => navigate("/dashboard/experiences/new")}>
-          <Plus className="mr-2 h-4 w-4" />
-          New Experience
-        </Button>
-      </div>
+  const newButton = (
+    <Button className="h-12 px-7 text-base" onClick={() => navigate("/dashboard/experiences/new")}>
+      <Plus className="mr-1 h-4 w-4" />
+      Ny præsentation
+    </Button>
+  );
 
-      <div className="grid gap-4 md:grid-cols-3">
-        {stats.map((stat) => (
-          <Card key={stat.label}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {stat.label}
-              </CardTitle>
-              <stat.icon className={`h-4 w-4 ${stat.color}`} />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-display font-bold">
-                {isLoading ? "—" : stat.value}
+  return (
+    <div className="mx-auto max-w-[1320px] space-y-10 animate-fade-in">
+      <PageHeader
+        label="Overblik"
+        title={displayName ? `Hej ${displayName}` : "Hej"}
+        text="Dine modeller, klar til næste kundemøde."
+        action={newButton}
+      />
+
+      {/* Key numbers on glass cards, with the page's one colour shape behind them. */}
+      <div className="relative">
+        <Shape animate="mount" className="-right-6 -top-8 h-48 w-3/5 bg-primary md:-bottom-8 md:h-auto md:w-1/3 lg:-right-10" from="-40px, 40px" />
+        <div className="relative grid gap-5 md:grid-cols-3">
+          {stats.map((stat) => (
+            <Card key={stat.label} className="flex items-center gap-4 p-5 lg:p-6">
+              <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${stat.tile}`}>
+                <stat.icon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="label-narrow text-xs text-foreground/70">{stat.label}</p>
+                <p className="text-4xl font-semibold leading-none tabular-nums">{isLoading ? "—" : stat.value}</p>
               </div>
-            </CardContent>
-          </Card>
-        ))}
+            </Card>
+          ))}
+        </div>
       </div>
 
       {/* Free-plan quota (migration 009) — paid accounts have no cap. */}
       {plan === "free" && !planLoading && (
         <div
           role="status"
-          className={`flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between ${
-            quota.reached ? "border-destructive/40 bg-destructive/5" : "border-border bg-muted/30"
+          className={`relative flex flex-col gap-3 rounded-3xl border p-5 shadow-soft-sm backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between lg:px-6 ${
+            quota.reached ? "border-destructive/30 bg-destructive/5" : "border-foreground/[0.07] bg-card/85"
           }`}
         >
           <div>
-            <p className="text-sm font-medium">
-              {quota.used} of {quota.cap} free models
-              <span className="ml-2 text-xs font-normal text-muted-foreground">Tabletop &amp; Wall</span>
+            <p className="font-semibold">
+              {quota.used} af {quota.cap} gratis modeller
+              <span className="label-narrow ml-2 text-xs font-normal text-foreground/70">Bord og væg</span>
             </p>
-            <p className={`text-xs mt-1 ${quota.reached ? "text-destructive" : "text-muted-foreground"}`}>
+            <p className={`mt-1 text-sm ${quota.reached ? "text-destructive" : "text-foreground/70"}`}>
               {quota.reached
                 ? PLAN_COPY.capReached
-                : "Spatial (full-scale, multi-marker) is part of the paid plan."}
+                : "Spatial, hvor modellen står i fuld størrelse i rummet, hører til den betalte plan."}
             </p>
           </div>
-          <div
-            className="h-2 w-full sm:w-40 rounded-full bg-muted overflow-hidden"
-            aria-hidden="true"
-          >
+          <div className="h-2.5 w-full shrink-0 overflow-hidden rounded-full bg-muted sm:w-48" aria-hidden="true">
             <div
-              className={`h-full ${quota.reached ? "bg-destructive" : "bg-primary"}`}
+              className={`h-full rounded-full ${quota.reached ? "bg-destructive" : "bg-primary"}`}
               style={{ width: `${Math.min(100, (quota.used / quota.cap) * 100)}%` }}
             />
           </div>
@@ -130,10 +94,10 @@ const DashboardHome = () => {
       )}
 
       {/* Recent experiences */}
-      <div>
-        <h2 className="font-display text-xl font-semibold mb-4">Recent Experiences</h2>
+      <div className="relative">
+        <h2 className="mb-5 text-2xl font-semibold tracking-tight">Seneste præsentationer</h2>
         {isLoading ? (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => (
               <Card key={i} className="animate-pulse">
                 <CardContent className="p-6">
@@ -144,51 +108,41 @@ const DashboardHome = () => {
             ))}
           </div>
         ) : projects.length === 0 ? (
-          <Card className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-              <FolderOpen className="h-12 w-12 text-muted-foreground/40 mb-4" />
-              <h3 className="font-display text-lg font-semibold mb-1">No experiences yet</h3>
-               <p className="text-sm text-muted-foreground mb-4">
-                Create your first experience to start presenting designs in real spaces.
-               </p>
-              <Button onClick={() => navigate("/dashboard/experiences/new")}>
-                <Plus className="mr-2 h-4 w-4" />
-                Create Experience
-              </Button>
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center px-6 py-14 text-center">
+              <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                <FolderOpen className="h-6 w-6" />
+              </span>
+              <h3 className="mb-1 text-2xl font-semibold tracking-tight">Ingen præsentationer endnu</h3>
+              <p className="mb-6 text-foreground/75">Upload en model, og hav den klar til dit næste møde.</p>
+              {newButton}
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {projects.slice(0, 6).map((project) => {
-              const mode = ((project as any).mode === "multipoint" ? "multipoint" : ((project as any).mode === "wall" ? "wall" : "tabletop"));
-              const config = modeConfig[mode];
+              const config = MODE_COPY[toExperienceMode(project.mode)];
               const ModeIcon = config.icon;
 
               return (
                 <Card
                   key={project.id}
-                  className={`cursor-pointer hover:shadow-md transition-shadow border-l-4 ${config.borderColor}`}
+                  className="lift cursor-pointer"
                   onClick={() => navigate(`/dashboard/experiences/${project.id}`)}
                 >
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex-1 min-w-0">
-                        <Badge className={`text-[10px] gap-1 mb-1 ${config.badgeBg} border-0`}>
+                        <span className="label-narrow mb-1 flex items-center gap-1 text-[11px] text-muted-foreground">
                           <ModeIcon className="h-3 w-3" />
                           {config.label}
-                        </Badge>
-                        <h3 className="font-display font-semibold truncate">{project.name}</h3>
+                        </span>
+                        <h3 className="truncate text-lg font-semibold">{project.name}</h3>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
-                        <span
-                          className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                            project.status === "active"
-                              ? "bg-marker-green/10 text-marker-green"
-                              : "bg-marker-yellow/10 text-marker-yellow"
-                          }`}
-                        >
-                          {project.status}
-                        </span>
+                        <Badge variant={project.status === "active" ? "default" : "outline"} className="text-xs">
+                          {statusLabel(project.status)}
+                        </Badge>
                         <ProjectCardMenu project={project} allNames={allNames} />
                       </div>
                     </div>
@@ -196,7 +150,7 @@ const DashboardHome = () => {
                       <p className="text-sm text-muted-foreground">{project.client_name}</p>
                     )}
                     <p className="text-xs text-muted-foreground mt-2">
-                      Updated {new Date(project.updated_at).toLocaleDateString()}
+                      Opdateret {formatDate(project.updated_at)}
                     </p>
                   </CardContent>
                 </Card>

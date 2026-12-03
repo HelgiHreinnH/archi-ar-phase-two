@@ -45,10 +45,10 @@ export function canCreate(mode: ExperienceModeValue, plan: Plan, usedFreeModels:
 }
 
 export const PLAN_COPY = {
-  capReached: `You've used all ${FREE_MODEL_CAP} free Tabletop/Wall models. Delete one you no longer need, or contact Felles AR to upgrade.`,
+  capReached: `Du har brugt alle ${FREE_MODEL_CAP} gratis modeller til bord og væg. Slet en, du ikke længere bruger, eller skriv til Felles AR for at opgradere.`,
   spatialLocked:
-    "Spatial places the model at full scale in the real room using three or more printed markers. It's part of the paid plan. Payments aren't live yet — contact Felles AR and we'll unlock it for your account.",
-  entitlementReadOnly: "Your plan can only be changed by Felles AR. Contact us if something looks wrong.",
+    "Spatial stiller modellen i fuld størrelse i det rigtige rum med tre eller flere printede markører. Det hører til den betalte plan. Betaling er ikke åben endnu, så skriv til Felles AR, så låser vi det op for din konto.",
+  entitlementReadOnly: "Din plan kan kun ændres af Felles AR. Skriv til os, hvis noget ser forkert ud.",
 } as const;
 
 /**
@@ -70,7 +70,7 @@ export function planErrorMessage(err: unknown): string | null {
 }
 
 /** planErrorMessage, or the error's own message, or a generic fallback. */
-export function friendlyError(err: unknown, fallback = "An unexpected error occurred"): string {
+export function friendlyError(err: unknown, fallback = "Der opstod en uventet fejl"): string {
   const mapped = planErrorMessage(err);
   if (mapped) return mapped;
   if (err && typeof err === "object" && "message" in err) {

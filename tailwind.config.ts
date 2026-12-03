@@ -15,17 +15,17 @@ export default {
   	extend: {
   		fontFamily: {
   			display: [
-  				'Space Grotesk',
+  				'Nunito Sans',
   				'system-ui',
   				'sans-serif'
   			],
   			body: [
-  				'Inter',
+  				'Nunito Sans',
   				'system-ui',
   				'sans-serif'
   			],
   			sans: [
-  				'Roboto',
+  				'Nunito Sans',
   				'ui-sans-serif',
   				'system-ui',
   				'sans-serif',
@@ -44,7 +44,7 @@ export default {
   				'serif'
   			],
   			mono: [
-  				'Geist Mono',
+  				'Nunito Sans',
   				'ui-monospace',
   				'SFMono-Regular',
   				'Menlo',
@@ -60,6 +60,9 @@ export default {
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
   			background: 'hsl(var(--background))',
+  			paper: 'hsl(var(--paper))',
+  			'felles-yellow': 'hsl(var(--felles-yellow))',
+  			'felles-red': 'hsl(var(--felles-red))',
   			foreground: 'hsl(var(--foreground))',
   			primary: {
   				DEFAULT: 'hsl(var(--primary))',
@@ -109,6 +112,11 @@ export default {
   				border: 'hsl(var(--sidebar-border))',
   				ring: 'hsl(var(--sidebar-ring))'
   			}
+  		},
+  		boxShadow: {
+  			soft: '0 28px 60px -30px rgba(20, 24, 31, 0.38)',
+  			'soft-sm': '0 8px 20px -12px rgba(20, 24, 31, 0.35)',
+  			bar: '0 10px 40px -18px rgba(20, 24, 31, 0.28)'
   		},
   		borderRadius: {
   			lg: 'var(--radius)',

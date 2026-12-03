@@ -69,18 +69,18 @@ const ProjectCardMenu = ({ project, allNames }: ProjectCardMenuProps) => {
       await fn();
     } catch (err) {
       console.error(`[ProjectCardMenu] ${label} failed:`, err);
-      toast({ title: `${label} failed`, description: friendlyError(err), variant: "destructive" });
+      toast({ title: `${label} lykkedes ikke`, description: friendlyError(err), variant: "destructive" });
     } finally {
       setBusy(false);
     }
   };
 
-  const copyLink = () => run("Copy link", async () => {
+  const copyLink = () => run("Kopiering af link", async () => {
     await navigator.clipboard.writeText(shareUrl!);
-    toast({ title: "Client link copied" });
+    toast({ title: "Kundens link er kopieret" });
   });
 
-  const printSheet = () => run("Print sheet", async () => {
+  const printSheet = () => run("Print af arket", async () => {
     let storedQrUrl: string | null = null;
     if (project.qr_code_url) {
       const { data } = await supabase.storage.from("project-assets").createSignedUrl(project.qr_code_url, 300);
@@ -89,17 +89,17 @@ const ProjectCardMenu = ({ project, allNames }: ProjectCardMenuProps) => {
     await downloadTabletopPrintSheet(project.name, shareUrl!, project.mode === "wall" ? "wall" : "table", storedQrUrl);
   });
 
-  const rename = () => run("Rename", async () => {
+  const rename = () => run("Omdøbning", async () => {
     const name = newName.trim();
     if (!name || name === project.name) { setDialog(null); return; }
     const { error } = await supabase.from("projects").update({ name }).eq("id", project.id);
     if (error) throw error;
     await refresh();
     setDialog(null);
-    toast({ title: "Renamed", description: name });
+    toast({ title: "Navnet er ændret", description: name });
   });
 
-  const saveDetails = () => run("Save details", async () => {
+  const saveDetails = () => run("Lagring af detaljer", async () => {
     const { error } = await supabase
       .from("projects")
       .update({
@@ -111,39 +111,39 @@ const ProjectCardMenu = ({ project, allNames }: ProjectCardMenuProps) => {
     if (error) throw error;
     await refresh();
     setDialog(null);
-    toast({ title: "Project details saved" });
+    toast({ title: "Detaljerne er gemt" });
   });
 
-  const duplicate = () => run("Duplicate", async () => {
+  const duplicate = () => run("Kopiering", async () => {
     const copy = await duplicateProject(project, allNames);
     await refresh();
     toast({
-      title: "Duplicated",
+      title: "Kopi lavet",
       description: copy.model_url || !project.model_url
-        ? `"${copy.name}" is a new draft.`
-        : `"${copy.name}" is a new draft. The model couldn't be copied, so upload it again.`,
+        ? `"${copy.name}" er en ny kladde.`
+        : `"${copy.name}" er en ny kladde. Modellen kunne ikke kopieres, så upload den igen.`,
     });
   });
 
-  const setArchived = (toArchive: boolean) => run(toArchive ? "Archive" : "Restore", async () => {
+  const setArchived = (toArchive: boolean) => run(toArchive ? "Arkivering" : "Gendannelse", async () => {
     const status = toArchive ? ARCHIVED : restoredStatus(project);
     const { error } = await supabase.from("projects").update({ status }).eq("id", project.id);
     if (error) throw error;
     await refresh();
     setDialog(null);
     toast({
-      title: toArchive ? "Archived" : "Restored",
+      title: toArchive ? "Arkiveret" : "Gendannet",
       description: toArchive
-        ? "The client link is switched off. Restore it any time from Archived."
-        : status === "active" ? "The client link works again." : "Back in your experiences as a draft.",
+        ? "Kundens link er slået fra. Du kan gendanne den når som helst under Arkiverede."
+        : status === "active" ? "Kundens link virker igen." : "Tilbage blandt dine præsentationer som kladde.",
     });
   });
 
-  const remove = () => run("Delete", async () => {
+  const remove = () => run("Sletning", async () => {
     await deleteProject(project.id);
     await refresh();
     setDialog(null);
-    toast({ title: "Experience deleted" });
+    toast({ title: "Præsentationen er slettet" });
   });
 
   return (
@@ -154,7 +154,7 @@ const ProjectCardMenu = ({ project, allNames }: ProjectCardMenuProps) => {
             variant="ghost"
             size="icon"
             className="h-8 w-8 -mr-2 -mt-1 text-muted-foreground hover:text-foreground"
-            aria-label={`Actions for ${project.name}`}
+            aria-label={`Valg for ${project.name}`}
             disabled={busy}
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreHorizontal className="h-4 w-4" />}
@@ -162,44 +162,44 @@ const ProjectCardMenu = ({ project, allNames }: ProjectCardMenuProps) => {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56" onClick={stop}>
           <DropdownMenuItem onSelect={() => navigate(`/dashboard/experiences/${project.id}`)}>
-            <ExternalLink className="mr-2 h-4 w-4" /> Open
+            <ExternalLink className="mr-2 h-4 w-4" /> Åbn
           </DropdownMenuItem>
           <DropdownMenuItem disabled={!live} onSelect={() => setDialog("share")}>
-            <Share2 className="mr-2 h-4 w-4" /> Share…
+            <Share2 className="mr-2 h-4 w-4" /> Del…
           </DropdownMenuItem>
           <DropdownMenuItem disabled={!live} onSelect={copyLink}>
-            <Link2 className="mr-2 h-4 w-4" /> Copy client link
+            <Link2 className="mr-2 h-4 w-4" /> Kopiér kundens link
           </DropdownMenuItem>
           {singleQr && (
             <DropdownMenuItem disabled={!live} onSelect={printSheet}>
-              <FileText className="mr-2 h-4 w-4" /> Download QR print sheet
+              <FileText className="mr-2 h-4 w-4" /> Hent QR-arket til print
             </DropdownMenuItem>
           )}
           {!live && !archived && (
-            <p className="px-2 pb-1.5 text-[11px] text-muted-foreground">Generate the experience to share it.</p>
+            <p className="px-2 pb-1.5 text-[11px] text-muted-foreground">Gør præsentationen klar for at dele den.</p>
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => { setNewName(project.name); setDialog("rename"); }}>
-            <Pencil className="mr-2 h-4 w-4" /> Rename…
+            <Pencil className="mr-2 h-4 w-4" /> Omdøb…
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => { setDetails(detailsOf(project)); setDialog("details"); }}>
-            <ClipboardList className="mr-2 h-4 w-4" /> Project details…
+            <ClipboardList className="mr-2 h-4 w-4" /> Detaljer…
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={duplicate}>
-            <Copy className="mr-2 h-4 w-4" /> Duplicate
+            <Copy className="mr-2 h-4 w-4" /> Lav en kopi
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {archived ? (
             <DropdownMenuItem onSelect={() => setArchived(false)}>
-              <ArchiveRestore className="mr-2 h-4 w-4" /> Restore
+              <ArchiveRestore className="mr-2 h-4 w-4" /> Gendan
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem onSelect={() => setDialog("archive")}>
-              <Archive className="mr-2 h-4 w-4" /> Archive…
+              <Archive className="mr-2 h-4 w-4" /> Arkivér…
             </DropdownMenuItem>
           )}
           <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDialog("delete")}>
-            <Trash2 className="mr-2 h-4 w-4" /> Delete…
+            <Trash2 className="mr-2 h-4 w-4" /> Slet…
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -216,18 +216,18 @@ const ProjectCardMenu = ({ project, allNames }: ProjectCardMenuProps) => {
       <Dialog open={dialog === "rename"} onOpenChange={(o) => setDialog(o ? "rename" : null)}>
         <DialogContent className="sm:max-w-sm" onClick={stop}>
           <DialogHeader>
-            <DialogTitle>Rename experience</DialogTitle>
-            <DialogDescription>The client sees this name in the AR view.</DialogDescription>
+            <DialogTitle>Omdøb præsentationen</DialogTitle>
+            <DialogDescription>Kunden ser dette navn, når modellen vises.</DialogDescription>
           </DialogHeader>
           <form
             className="space-y-2"
             onSubmit={(e) => { e.preventDefault(); void rename(); }}
           >
-            <Label htmlFor={`rename-${project.id}`}>Name</Label>
+            <Label htmlFor={`rename-${project.id}`}>Navn</Label>
             <Input id={`rename-${project.id}`} value={newName} onChange={(e) => setNewName(e.target.value)} autoFocus maxLength={120} />
             <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={() => setDialog(null)}>Cancel</Button>
-              <Button type="submit" disabled={busy || !newName.trim()}>Save</Button>
+              <Button type="button" variant="outline" onClick={() => setDialog(null)}>Annuller</Button>
+              <Button type="submit" disabled={busy || !newName.trim()}>Gem</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -236,47 +236,47 @@ const ProjectCardMenu = ({ project, allNames }: ProjectCardMenuProps) => {
       <Dialog open={dialog === "details"} onOpenChange={(o) => setDialog(o ? "details" : null)}>
         <DialogContent className="sm:max-w-md" onClick={stop}>
           <DialogHeader>
-            <DialogTitle>Project details</DialogTitle>
-            <DialogDescription>Optional. Helps you find this experience later — shown on its card.</DialogDescription>
+            <DialogTitle>Detaljer</DialogTitle>
+            <DialogDescription>Valgfrit. Vises på kortet, så du lettere finder præsentationen igen.</DialogDescription>
           </DialogHeader>
           <form
             className="space-y-4"
             onSubmit={(e) => { e.preventDefault(); void saveDetails(); }}
           >
             <div className="space-y-2">
-              <Label htmlFor={`client-${project.id}`}>Client name</Label>
+              <Label htmlFor={`client-${project.id}`}>Kunde</Label>
               <Input
                 id={`client-${project.id}`}
                 value={details.client_name}
                 onChange={(e) => setDetails((d) => ({ ...d, client_name: e.target.value }))}
-                placeholder="Lindgren Family"
+                placeholder="Familien Lindgren"
                 autoFocus
                 maxLength={120}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`location-${project.id}`}>Location</Label>
+              <Label htmlFor={`location-${project.id}`}>Sted</Label>
               <Input
                 id={`location-${project.id}`}
                 value={details.location}
                 onChange={(e) => setDetails((d) => ({ ...d, location: e.target.value }))}
-                placeholder="Strandvägen 7, Stockholm"
+                placeholder="Strandvejen 14, København"
                 maxLength={200}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`description-${project.id}`}>Description</Label>
+              <Label htmlFor={`description-${project.id}`}>Beskrivelse</Label>
               <Textarea
                 id={`description-${project.id}`}
                 value={details.description}
                 onChange={(e) => setDetails((d) => ({ ...d, description: e.target.value }))}
-                placeholder="Full interior redesign of living and dining area…"
+                placeholder="Ny indretning af stue og spisestue…"
                 rows={3}
               />
             </div>
             <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={() => setDialog(null)}>Cancel</Button>
-              <Button type="submit" disabled={busy}>Save</Button>
+              <Button type="button" variant="outline" onClick={() => setDialog(null)}>Annuller</Button>
+              <Button type="submit" disabled={busy}>Gem</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -285,16 +285,16 @@ const ProjectCardMenu = ({ project, allNames }: ProjectCardMenuProps) => {
       <AlertDialog open={dialog === "archive"} onOpenChange={(o) => setDialog(o ? "archive" : null)}>
         <AlertDialogContent onClick={stop}>
           <AlertDialogHeader>
-            <AlertDialogTitle>Archive "{project.name}"?</AlertDialogTitle>
+            <AlertDialogTitle>Arkivér "{project.name}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              It moves to Archived and the client link stops working until you restore it.
-              {singleQr && " It still counts toward your free Tabletop/Wall models."}
+              Den flyttes til Arkiverede, og kundens link virker ikke, før du gendanner den.
+              {singleQr && " Den tæller stadig med i dine gratis modeller til bord og væg."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Annuller</AlertDialogCancel>
             <AlertDialogAction onClick={(e) => { e.preventDefault(); void setArchived(true); }} disabled={busy}>
-              Archive
+              Arkivér
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -303,20 +303,20 @@ const ProjectCardMenu = ({ project, allNames }: ProjectCardMenuProps) => {
       <AlertDialog open={dialog === "delete"} onOpenChange={(o) => setDialog(o ? "delete" : null)}>
         <AlertDialogContent onClick={stop}>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete "{project.name}"?</AlertDialogTitle>
+            <AlertDialogTitle>Slet "{project.name}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the experience and its client link for good. It can't be undone.
-              {!archived && " To keep it but hide it, archive it instead."}
+              Præsentationen og kundens link slettes for altid. Det kan ikke fortrydes.
+              {!archived && " Vil du beholde den, men gemme den væk, så arkivér den i stedet."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Annuller</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={(e) => { e.preventDefault(); void remove(); }}
               disabled={busy}
             >
-              Delete
+              Slet
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

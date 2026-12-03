@@ -1,7 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
-@import url("https://fonts.googleapis.com/css2?family=Roboto&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Lora&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Geist+Mono&display=swap");
+/* Felles design system v0.4 (1 Dec 2026): Nunito Sans in normal and narrow width.
+   One variable font with a width axis (75-125) and weights 200-1000, SIL OFL. */
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wdth,wght@75..125,200..1000&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -39,6 +38,12 @@
 
     --radius: 0.75rem;
 
+    /* Warm paper from the Felles design system (#F6F3EA). Brand surfaces only. */
+    --paper: 45 40% 94%;
+    /* Felles family colours (Bauhaus primaries): yellow #F2C200, red #D8281D. Front page only. */
+    --felles-yellow: 48 100% 47%;
+    --felles-red: 4 76% 48%;
+
     /* Archi AR brand colors */
     --marker-red: 0 100% 60%;
     --marker-green: 145 63% 49%;
@@ -53,21 +58,21 @@
     --surface-elevated: 0 0% 100%;
     --surface-sunken: 220 15% 96%;
 
-    --sidebar-background: 220 20% 97%;
+    --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 220 20% 25%;
     --sidebar-primary: 220 80% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 20% 92%;
+    --sidebar-accent: 220 80% 96%;
     --sidebar-accent-foreground: 220 20% 25%;
-    --sidebar-border: 220 15% 90%;
+    --sidebar-border: 220 15% 93%;
     --sidebar-ring: 220 80% 50%;
 
     /* Typography */
-    --font-display: "Space Grotesk", system-ui, sans-serif;
-    --font-body: "Inter", system-ui, sans-serif;
-    --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
+    --font-display: "Nunito Sans", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Nunito Sans", "Helvetica Neue", Arial, sans-serif;
+    --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
     --font-serif: Lora, ui-serif, Georgia, Cambria, Times New Roman, Times, serif;
-    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+    --font-mono: "Nunito Sans", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
   }
 
   .dark {
@@ -111,9 +116,9 @@
     --sidebar-accent-foreground: 220 15% 85%;
     --sidebar-border: 220 25% 12%;
     --sidebar-ring: 220 80% 60%;
-    --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
+    --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
     --font-serif: Lora, ui-serif, Georgia, Cambria, Times New Roman, Times, serif;
-    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+    --font-mono: "Nunito Sans", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
   }
 }
 
@@ -132,7 +137,126 @@
   }
 }
 
+/* ── Front page: one screen per section, locked while scrolling ──────────────
+   Desktop only (wide and tall enough): each .screen fills the viewport and the
+   page locks onto it, one section per scroll. Below that the sections stack. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  html.landing-snap {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+  }
+  .screen {
+    min-height: 100svh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  /* The footer is the last stop, so the page can rest at its very end. */
+  .snap-end {
+    scroll-snap-align: end;
+  }
+}
+
+/* Motion. Everything starts when its section gets data-inview="true". */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s cubic-bezier(0.23, 1, 0.32, 1), transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+  transition-delay: var(--d, 0ms);
+}
+/* Photos settle into place. */
+.reveal-img {
+  opacity: 0;
+  transform: translateY(22px) scale(1.04);
+  transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1), transform 1s cubic-bezier(0.23, 1, 0.32, 1);
+  transition-delay: var(--d, 0ms);
+}
+/* Colour shapes slide out from behind the photo, then drift slowly. */
+.shape {
+  opacity: 0;
+  transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(0.82);
+  transition: opacity 0.7s ease, transform 1.1s cubic-bezier(0.23, 1, 0.32, 1);
+  transition-delay: var(--d, 0ms);
+}
+[data-inview="true"] .reveal,
+[data-inview="true"] .reveal-img {
+  opacity: 1;
+  transform: none;
+}
+[data-inview="true"] .shape {
+  opacity: 1;
+  transform: none;
+  animation: landing-drift 9s ease-in-out 1.4s infinite alternate;
+}
+[data-inview="true"] .floaty {
+  animation: landing-drift 7s ease-in-out 1.8s infinite alternate-reverse;
+}
+@keyframes landing-drift {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -12px;
+  }
+}
+/* Logged-in part: the same colour shape, but it slides in once when the page
+   opens and then stays still (a work surface should not keep moving). */
+.shape-in {
+  animation: shape-in 1.1s cubic-bezier(0.23, 1, 0.32, 1) 0.12s both;
+}
+@keyframes shape-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Cards lift a little under the pointer. */
+.lift {
+  transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.35s ease;
+}
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 36px 70px -30px rgba(20, 24, 31, 0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.landing-snap {
+    scroll-behavior: auto;
+  }
+  .reveal,
+  .reveal-img,
+  .shape {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .shape-in {
+    animation: none;
+  }
+  [data-inview="true"] .shape,
+  [data-inview="true"] .floaty {
+    animation: none;
+  }
+  .lift,
+  .lift:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
 @layer utilities {
+  /* Sheet label: the narrow width of Nunito Sans in uppercase (from the print sheet). */
+  .label-narrow {
+    font-stretch: 75%;
+    font-variation-settings: "wdth" 75;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
   .text-gradient {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--marker-blue)));

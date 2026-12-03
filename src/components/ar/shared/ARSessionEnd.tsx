@@ -39,7 +39,7 @@ const ARSessionEnd = ({ project, onViewAgain, feedbackSlot }: ARSessionEndProps)
 
       {feedbackSlot}
 
-      <Button size="lg" className="w-full h-12" onClick={onViewAgain}>
+      <Button size="lg" className="w-full h-12 rounded-md shadow-none" onClick={onViewAgain}>
         <RotateCcw className="h-4 w-4 mr-2" />
         View in AR again
       </Button>

@@ -9,6 +9,8 @@ import { ArrowLeft, ArrowRight, Grid3X3, MapPin, LayoutPanelTop, Lock } from "lu
 import { toast } from "@/hooks/use-toast";
 import { usePlan } from "@/hooks/usePlan";
 import { FREE_MODEL_CAP, PLAN_COPY, canCreate, friendlyError } from "@/lib/plans";
+import PageHeader from "@/components/PageHeader";
+import Shape from "@/components/Shape";
 
 type Mode = "tabletop" | "wall" | "multipoint";
 
@@ -36,25 +38,27 @@ const NewProject = () => {
         mode,
         scale: "1:1",
       });
-      toast({ title: "Experience created!" });
+      toast({ title: "Præsentationen er oprettet" });
       navigate(`/dashboard/experiences/${project.id}`);
     } catch (error: unknown) {
-      toast({ title: "Couldn't create the experience", description: friendlyError(error), variant: "destructive" });
+      toast({ title: "Præsentationen kunne ikke oprettes", description: friendlyError(error), variant: "destructive" });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+    <div className="mx-auto max-w-3xl space-y-7 animate-fade-in">
+      <div className="space-y-4">
+        <Button variant="ghost" size="sm" className="-ml-3 gap-2" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4" />
+          <span className="label-narrow text-xs">Tilbage</span>
         </Button>
-        <div>
-          <h1 className="font-display text-3xl font-bold">New Experience</h1>
-          <p className="text-muted-foreground mt-1">Choose a mode and name your experience to get started.</p>
-        </div>
+        <PageHeader
+          label="Præsentationer"
+          title="Ny præsentation"
+          text="Vælg, hvor modellen skal stå, og giv præsentationen et navn."
+        />
       </div>
 
       {/* Mode Selection */}
@@ -62,40 +66,40 @@ const NewProject = () => {
         <button
           type="button"
           onClick={() => setMode("tabletop")}
-          className={`relative rounded-xl border-2 p-5 text-left transition-all ${
+          className={`lift relative rounded-3xl border bg-card/85 p-5 text-left shadow-soft backdrop-blur-xl ${
             mode === "tabletop"
-              ? "border-primary bg-primary/5 shadow-sm"
-              : "border-border hover:border-primary/30"
+              ? "border-primary ring-2 ring-primary/25"
+              : "border-foreground/[0.07] hover:border-primary/40"
           }`}
         >
-          <div className="flex items-center gap-3 mb-2">
-            <div className={`rounded-lg p-2 ${mode === "tabletop" ? "bg-primary/10" : "bg-muted"}`}>
-              <Grid3X3 className={`h-5 w-5 ${mode === "tabletop" ? "text-primary" : "text-muted-foreground"}`} />
+          <div className="mb-3 flex items-center gap-3">
+            <div className={`rounded-2xl p-2.5 transition-colors ${mode === "tabletop" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+              <Grid3X3 className="h-5 w-5" />
             </div>
-            <span className="font-display font-semibold">Tabletop</span>
+            <span className="text-lg font-semibold">Bord</span>
           </div>
-          <p className="text-sm text-muted-foreground">
-            QR code laid flat on a table. Model anchors on top for design reviews at scale.
+          <p className="text-sm text-foreground/75">
+            QR-arket ligger fladt på bordet, og modellen står ovenpå i målestok.
           </p>
         </button>
 
         <button
           type="button"
           onClick={() => setMode("wall")}
-          className={`relative rounded-xl border-2 p-5 text-left transition-all ${
+          className={`lift relative rounded-3xl border bg-card/85 p-5 text-left shadow-soft backdrop-blur-xl ${
             mode === "wall"
-              ? "border-primary bg-primary/5 shadow-sm"
-              : "border-border hover:border-primary/30"
+              ? "border-primary ring-2 ring-primary/25"
+              : "border-foreground/[0.07] hover:border-primary/40"
           }`}
         >
-          <div className="flex items-center gap-3 mb-2">
-            <div className={`rounded-lg p-2 ${mode === "wall" ? "bg-primary/10" : "bg-muted"}`}>
-              <LayoutPanelTop className={`h-5 w-5 ${mode === "wall" ? "text-primary" : "text-muted-foreground"}`} />
+          <div className="mb-3 flex items-center gap-3">
+            <div className={`rounded-2xl p-2.5 transition-colors ${mode === "wall" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+              <LayoutPanelTop className="h-5 w-5" />
             </div>
-            <span className="font-display font-semibold">Wall</span>
+            <span className="text-lg font-semibold">Væg</span>
           </div>
-          <p className="text-sm text-muted-foreground">
-            QR code mounted on a wall. Model anchors vertically — perfect for art, panels, or wall-mounted design.
+          <p className="text-sm text-foreground/75">
+            QR-arket hænger på væggen, og modellen står lodret. Godt til kunst, paneler og vægmonteret inventar.
           </p>
         </button>
 
@@ -104,28 +108,28 @@ const NewProject = () => {
           type="button"
           onClick={() => setMode("multipoint")}
           aria-describedby={spatialLocked ? "spatial-paid-note" : undefined}
-          className={`relative rounded-xl border-2 p-5 text-left transition-all ${
+          className={`lift relative rounded-3xl border bg-card/85 p-5 text-left shadow-soft backdrop-blur-xl ${
             mode === "multipoint"
               ? spatialLocked
-                ? "border-amber-400 bg-amber-50/60 shadow-sm"
-                : "border-primary bg-primary/5 shadow-sm"
-              : "border-border hover:border-primary/30"
+                ? "border-felles-yellow ring-2 ring-felles-yellow/40"
+                : "border-primary ring-2 ring-primary/25"
+              : "border-foreground/[0.07] hover:border-primary/40"
           }`}
         >
           {spatialLocked && (
-            <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold px-2 py-0.5 uppercase tracking-wide">
+            <span className="label-narrow absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-felles-yellow px-2.5 py-1 text-[11px] text-foreground">
               <Lock className="h-3 w-3" aria-hidden="true" />
-              Paid
+              Betalt
             </span>
           )}
-          <div className="flex items-center gap-3 mb-2">
-            <div className={`rounded-lg p-2 ${mode === "multipoint" ? "bg-primary/10" : "bg-muted"}`}>
-              <MapPin className={`h-5 w-5 ${mode === "multipoint" ? "text-primary" : "text-muted-foreground"}`} />
+          <div className="mb-3 flex items-center gap-3">
+            <div className={`rounded-2xl p-2.5 transition-colors ${mode === "multipoint" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+              <MapPin className="h-5 w-5" />
             </div>
-            <span className="font-display font-semibold">Spatial</span>
+            <span className="text-lg font-semibold">Spatial</span>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Three markers placed in the room. Full-scale spatial visualization at 1:1 in the actual space.
+          <p className="text-sm text-foreground/75">
+            Tre markører i rummet. Modellen står i fuld størrelse, 1:1, hvor den skal bygges.
           </p>
         </button>
       </div>
@@ -134,11 +138,11 @@ const NewProject = () => {
         <div
           id="spatial-paid-note"
           role="status"
-          className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+          className="flex items-start gap-3 rounded-3xl border border-felles-yellow/70 bg-felles-yellow/15 p-5 text-sm text-foreground"
         >
           <Lock className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
           <div className="space-y-1">
-            <p className="font-medium">Spatial is part of the paid plan</p>
+            <p className="font-semibold">Spatial hører til den betalte plan</p>
             <p>{PLAN_COPY.spatialLocked}</p>
           </div>
         </div>
@@ -147,54 +151,57 @@ const NewProject = () => {
       {mode !== "multipoint" && plan === "free" && (
         <div
           role="status"
-          className={`rounded-xl border p-4 text-sm ${
+          className={`rounded-3xl border p-5 text-sm ${
             quota.reached
-              ? "border-destructive/40 bg-destructive/5 text-destructive"
-              : "border-border bg-muted/40 text-muted-foreground"
+              ? "border-destructive/30 bg-destructive/5 text-destructive"
+              : "border-foreground/[0.07] bg-muted/50 text-foreground/75"
           }`}
         >
           {quota.reached ? (
             <>
-              <p className="font-medium">Free limit reached</p>
+              <p className="font-medium">Du har brugt dine gratis modeller</p>
               <p className="mt-1">{PLAN_COPY.capReached}</p>
             </>
           ) : (
             <p>
-              {quota.used} of {FREE_MODEL_CAP} free Tabletop/Wall models used.
+              {quota.used} af {FREE_MODEL_CAP} gratis modeller til bord og væg er brugt.
             </p>
           )}
         </div>
       )}
 
-      <Card>
+      <div className="relative">
+      <Shape animate="mount" className="-right-6 -top-6 h-3/4 w-2/5 bg-felles-red lg:-right-10" from="-40px, 40px" />
+      <Card className="relative">
         <CardHeader>
-          <CardTitle className="font-display">Name Your Experience</CardTitle>
+          <CardTitle>Navn</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="name">Experience Name *</Label>
+              <Label htmlFor="name">Præsentationens navn *</Label>
               <Input
                 id="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Lindgren Living Room Redesign"
+                placeholder="Køkken, Strandvejen 14"
                 required
               />
             </div>
 
             <div className="flex justify-end gap-3 pt-2">
-              <Button type="button" variant="outline" onClick={() => navigate(-1)}>
-                Cancel
+              <Button type="button" variant="outline" className="h-11" onClick={() => navigate(-1)}>
+                Annuller
               </Button>
-              <Button type="submit" disabled={loading || !name.trim() || !allowed}>
-                {loading ? "Creating..." : "Create Experience"}
+              <Button type="submit" className="h-11 px-6" disabled={loading || !name.trim() || !allowed}>
+                {loading ? "Opretter…" : "Opret præsentation"}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
           </form>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 };

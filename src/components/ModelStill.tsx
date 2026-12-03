@@ -94,7 +94,7 @@ const ModelStill = ({ projectId, modelUrl, className = "" }: ModelStillProps) =>
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground">
           <Box className="h-7 w-7 opacity-40" />
-          <p className="text-[11px]">{checked && !building ? "No preview image" : "Preparing preview…"}</p>
+          <p className="text-[11px]">{checked && !building ? "Intet billede af modellen" : "Gør billedet klar…"}</p>
         </div>
       )}
 
@@ -105,7 +105,7 @@ const ModelStill = ({ projectId, modelUrl, className = "" }: ModelStillProps) =>
         onClick={() => setShow3D(true)}
       >
         <Rotate3d className="h-3.5 w-3.5" />
-        View in 3D
+        Se i 3D
       </Button>
     </div>
   );

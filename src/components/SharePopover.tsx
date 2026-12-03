@@ -44,7 +44,7 @@ const SharePopover = ({ shareUrl, projectName, open, onOpenChange }: SharePopove
   const copyLink = () => {
     navigator.clipboard.writeText(shareUrl);
     setCopied(true);
-    toast({ title: "Link copied" });
+    toast({ title: "Linket er kopieret" });
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -58,29 +58,29 @@ const SharePopover = ({ shareUrl, projectName, open, onOpenChange }: SharePopove
 
   const sendEmail = () => {
     if (!email) {
-      toast({ title: "Please enter an email address", variant: "destructive" });
+      toast({ title: "Skriv en e-mailadresse", variant: "destructive" });
       return;
     }
-    const subject = encodeURIComponent(`Check out ${projectName} — AR Experience`);
+    const subject = encodeURIComponent(`${projectName}: se forslaget på dit eget bord`);
     const body = encodeURIComponent(
-      `${message ? message + "\n\n" : ""}View the AR experience here:\n${shareUrl}`
+      `${message ? message + "\n\n" : ""}Åbn linket på din telefon for at se modellen:\n${shareUrl}`
     );
     window.open(`mailto:${email}?subject=${subject}&body=${body}`, "_self");
-    toast({ title: "Opening email client…" });
+    toast({ title: "Åbner dit mailprogram…" });
   };
 
   return (
     <Dialog {...(controlled ? { open, onOpenChange } : {})}>
       {!controlled && (
         <DialogTrigger asChild>
-          <Button variant="default" size="sm" className="w-full gap-2">
+          <Button variant="ghost" size="sm" className="gap-2">
             <Share2 className="h-3.5 w-3.5" />
-            Share Experience
+            Del
           </Button>
         </DialogTrigger>
       )}
       <DialogContent className="sm:max-w-md">
-        <DialogTitle className="text-base font-semibold">Share Experience</DialogTitle>
+        <DialogTitle className="text-base font-semibold">Del præsentationen</DialogTitle>
         <div className="space-y-4">
           <ToggleGroup
             type="single"
@@ -90,11 +90,11 @@ const SharePopover = ({ shareUrl, projectName, open, onOpenChange }: SharePopove
           >
             <ToggleGroupItem value="share" className="flex-1 gap-1.5 text-xs">
               <Link2 className="h-3.5 w-3.5" />
-              Share Link
+              Link
             </ToggleGroupItem>
             <ToggleGroupItem value="qr" className="flex-1 gap-1.5 text-xs">
               <QrCode className="h-3.5 w-3.5" />
-              QR Code
+              QR-kode
             </ToggleGroupItem>
           </ToggleGroup>
 
@@ -114,21 +114,21 @@ const SharePopover = ({ shareUrl, projectName, open, onOpenChange }: SharePopove
 
               {/* Email form */}
               <div className="border-t pt-3 space-y-2">
-                <p className="text-xs text-muted-foreground font-medium">Or send via email</p>
+                <p className="text-xs text-muted-foreground font-medium">Eller send med e-mail</p>
                 <div>
-                  <Label className="text-xs">Recipient email</Label>
+                  <Label className="text-xs">Modtagerens e-mail</Label>
                   <Input
                     type="email"
-                    placeholder="client@example.com"
+                    placeholder="kunde@eksempel.dk"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="h-8 text-sm mt-1"
                   />
                 </div>
                 <div>
-                  <Label className="text-xs">Message (optional)</Label>
+                  <Label className="text-xs">Besked (valgfri)</Label>
                   <Input
-                    placeholder="Take a look at this experience…"
+                    placeholder="Her er forslaget, vi talte om…"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     className="h-8 text-sm mt-1"
@@ -136,7 +136,7 @@ const SharePopover = ({ shareUrl, projectName, open, onOpenChange }: SharePopove
                 </div>
                 <Button size="sm" className="w-full gap-2" onClick={sendEmail}>
                   <Mail className="h-3.5 w-3.5" />
-                  Send via Email
+                  Send med e-mail
                 </Button>
               </div>
             </div>
@@ -145,13 +145,13 @@ const SharePopover = ({ shareUrl, projectName, open, onOpenChange }: SharePopove
           {tab === "qr" && (
             <div className="space-y-3 flex flex-col items-center">
               {qrDataUrl ? (
-                <img src={qrDataUrl} alt="QR Code" className="w-48 h-48 rounded-md border" />
+                <img src={qrDataUrl} alt="QR-kode" className="w-48 h-48 rounded-md border" />
               ) : (
                 <div className="w-48 h-48 rounded-md border bg-muted animate-pulse" />
               )}
               <Button size="sm" variant="outline" className="gap-2" onClick={downloadQR}>
                 <Download className="h-3.5 w-3.5" />
-                Download QR
+                Hent QR-koden
               </Button>
             </div>
           )}

@@ -25,15 +25,15 @@ const ARPermission = ({ onCancel, onRetry, errorMessage, onFallback, fallbackLab
         </div>
         <div className="space-y-3">
           <div className="flex gap-3">
-            <Button variant="outline" className="flex-1" onClick={onCancel}>
+            <Button variant="outline" className="flex-1 rounded-md border-input bg-background px-4" onClick={onCancel}>
               Cancel
             </Button>
-            <Button className="flex-1" onClick={onRetry}>
+            <Button className="flex-1 rounded-md px-4 shadow-none" onClick={onRetry}>
               Try Again
             </Button>
           </div>
           {onFallback && (
-            <Button variant="ghost" className="w-full text-muted-foreground" onClick={onFallback}>
+            <Button variant="ghost" className="w-full rounded-md px-4 text-muted-foreground" onClick={onFallback}>
               {fallbackLabel ?? "Continue without camera tracking"}
             </Button>
           )}

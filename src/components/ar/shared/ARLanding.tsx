@@ -114,7 +114,7 @@ const ARLanding = ({ project, onLaunchAR }: ARLandingProps) => {
                   : "Point your camera at the printed QR code on the table — the 3D model will appear anchored on top of it."}
             </p>
           </div>
-          <Button size="lg" className="w-full gap-2" onClick={() => { prewarmCamera(); onLaunchAR(); }}>
+          <Button size="lg" className="w-full gap-2 rounded-md shadow-none" onClick={() => { prewarmCamera(); onLaunchAR(); }}>
             <Camera className="h-4 w-4" />
             Launch AR Camera
           </Button>
