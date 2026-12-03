@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
-import { Mail } from "lucide-react";
+import { Check } from "lucide-react";
 import LogoTile from "@/components/LogoTile";
 import Shape from "@/components/Shape";
 import { spatialQrSvg } from "@/lib/spatial/qr";
@@ -39,9 +41,9 @@ import imgHome from "@/assets/landing/julia-K-ndOjMfxKs.jpg";
  */
 
 const SUB_NAME = "Archi AR · til arkitekter og indretningsarkitekter";
-/** Shown in the contact section. One place to change it. */
+/** Where the contact form's messages go (set as the form notification in Netlify) and the fallback if sending fails. */
 const CONTACT_MAIL = "hi@helgi.dk";
-/** Opens the visitor's mail program with the subject "Felles AR" (Helgi, 3 Dec 2026). */
+/** Fallback: opens the visitor's mail program with the subject "Felles AR". */
 const CONTACT_HREF = `mailto:${CONTACT_MAIL}?subject=${encodeURIComponent("Felles AR")}`;
 const CREDITS =
   "Jakub Żerdzicki, Markus Spiske, Howard Bouchevereau, Kelly Sikkema, Rawkkim, Pixelcraft Pro, Prydumano Design, Jonathan Borba, Caroline Badran og Julia";
@@ -183,6 +185,32 @@ const faq: { q: string; a: ReactNode }[] = [
 
 const LandingPage = () => {
   const [mail, setMail] = useState("");
+  const [contact, setContact] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  // The contact form is a Netlify form: it is registered from public/__forms.html at
+  // deploy time and posted there as URL-encoded fields (JSON is not accepted).
+  const sendContact = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const body = new URLSearchParams();
+    new FormData(form).forEach((value, key) => {
+      if (typeof value === "string") body.append(key, value);
+    });
+    setContact("sending");
+    try {
+      const res = await fetch("/__forms.html", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString(),
+      });
+      if (!res.ok) throw new Error(`Form post failed: ${res.status}`);
+      form.reset();
+      setContact("sent");
+    } catch (err) {
+      console.error("[LandingPage] contact form failed:", err);
+      setContact("error");
+    }
+  };
   // Placeholder: the round QR in the locked design, pointing at this page until the demo model exists.
   const demoQr = useMemo(
     () => `data:image/svg+xml;utf8,${encodeURIComponent(spatialQrSvg(`${window.location.origin}/`, "round"))}`,
@@ -374,25 +402,56 @@ const LandingPage = () => {
               <SheetLabel number="05">Kontakt</SheetLabel>
               <H2>Skriv direkte til mig</H2>
               <p className="reveal max-w-xl text-lg leading-relaxed text-foreground/80 sm:text-xl" style={delay(160)}>
-                Felles AR er bygget af en indretningsarkitekt. Har du spørgsmål, eller vil du se det på dit eget
-                projekt, så skriv.
+                Felles AR er bygget af en indretningsarkitekt. Har du spørgsmål, eller ønsker du en fuld prøve, kan
+                du skrive til mig via kontaktformularen.
               </p>
               <div className="reveal" style={delay(240)}>
-                <div className={`flex max-w-xl flex-wrap items-center justify-between gap-4 p-5 lg:p-6 ${glass}`}>
-                  <div className="flex min-w-0 items-center gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-                      <Mail className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="label-narrow text-xs text-foreground/70">Mail</p>
-                      <a href={CONTACT_HREF} className="block truncate text-lg font-semibold underline-offset-4 hover:underline">
-                        {CONTACT_MAIL}
-                      </a>
+                <div className={`max-w-xl p-5 lg:p-6 ${glass}`}>
+                  {contact === "sent" ? (
+                    <div role="status" className="flex items-start gap-4 py-4">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                        <Check className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <p className="text-xl font-semibold">Tak. Din besked er sendt.</p>
+                        <p className="text-foreground/80">Jeg svarer dig på mail.</p>
+                      </div>
                     </div>
-                  </div>
-                  <Button asChild className={cta}>
-                    <a href={CONTACT_HREF}>Skriv en mail</a>
-                  </Button>
+                  ) : (
+                    <form name="kontakt" method="POST" onSubmit={sendContact} className="space-y-4">
+                      <input type="hidden" name="form-name" value="kontakt" />
+                      <input type="hidden" name="subject" value="Felles AR" />
+                      {/* Honeypot: people never see or fill this field. */}
+                      <p hidden>
+                        <input name="bot-field" tabIndex={-1} autoComplete="off" />
+                      </p>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <Label htmlFor="kontakt-navn">Navn</Label>
+                          <Input id="kontakt-navn" name="name" required autoComplete="name" className="h-12 text-base md:text-base" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="kontakt-mail">E-mail</Label>
+                          <Input id="kontakt-mail" name="email" type="email" required autoComplete="email" className="h-12 text-base md:text-base" />
+                        </div>
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="kontakt-besked">Besked</Label>
+                        <Textarea id="kontakt-besked" name="message" required rows={3} className="min-h-[96px] text-base" />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                        <Button type="submit" className={cta} disabled={contact === "sending"}>
+                          {contact === "sending" ? "Sender…" : "Send besked"}
+                        </Button>
+                        {contact === "error" && (
+                          <p role="alert" className="text-sm text-destructive">
+                            Beskeden blev ikke sendt. Prøv igen, eller skriv til{" "}
+                            <a href={CONTACT_HREF} className="font-semibold underline underline-offset-4">{CONTACT_MAIL}</a>.
+                          </p>
+                        )}
+                      </div>
+                    </form>
+                  )}
                 </div>
               </div>
             </div>

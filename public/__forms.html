@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- Static copy of the forms the React app renders. Netlify reads this file at deploy
+     time to register the forms; the app posts to this path. Field names must match
+     the form in src/pages/LandingPage.tsx. -->
+<html lang="da">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Felles AR</title>
+  </head>
+  <body>
+    <form name="kontakt" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="kontakt" />
+      <input type="hidden" name="subject" value="Felles AR" />
+      <input name="bot-field" />
+      <input name="name" type="text" />
+      <input name="email" type="email" />
+      <textarea name="message"></textarea>
+    </form>
+  </body>
+</html>
